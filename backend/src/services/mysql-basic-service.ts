@@ -1,5 +1,5 @@
 import type { RowDataPacket } from "mysql2/promise";
-import { normalizeStockStatus, type DividendRecord, type StockPlan, type StockStatus, type TradeRecord, type TradeType } from "../types/domain.js";
+import { stockStatusForShares, type DividendRecord, type StockPlan, type StockStatus, type TradeRecord, type TradeType } from "../types/domain.js";
 import { percentage, roundTo } from "../utils/math.js";
 import { execute, newId, queryRows } from "../lib/mysql.js";
 import {
@@ -85,7 +85,7 @@ const mapStockRow = (row: StockRow): StockPlan => {
     estimatedDividendAtTarget,
     estimatedDividendAtTargetYieldOnCapital: percentage(estimatedDividendAtTarget, estimatedTargetCapital),
     actualDividend,
-    status: normalizeStockStatus(row.status, holdingShares),
+    status: stockStatusForShares(holdingShares),
     notes: row.notes ?? "",
     progress: percentage(holdingShares, targetShares),
     createdAt: toDateTimeString(row.created_at),

@@ -11,6 +11,7 @@ import {
   STOCK_STATUS_OPTIONS,
   TRADE_TYPE_OPTIONS,
 } from "../types/notion.js";
+import { stockStatusForShares } from "../types/domain.js";
 import { getEffectiveDividendPerShare } from "../utils/dividend.js";
 import { roundTo } from "../utils/math.js";
 
@@ -225,6 +226,7 @@ export const normalizeStockPayload = (payload: z.infer<typeof stockPayloadSchema
 
   return {
     ...payload,
+    status: stockStatusForShares(payload.holdingShares),
     totalHoldingCost: roundTo(payload.costPrice * payload.holdingShares),
     estimatedDividend: roundTo(payload.holdingShares * effectiveDividendPerShare),
   };

@@ -15,7 +15,7 @@ import type {
   TradeRecord,
   TradeType,
 } from "../types/domain.js";
-import { normalizeStockStatus } from "../types/domain.js";
+import { stockStatusForShares } from "../types/domain.js";
 import { getEffectiveDividendPerShare } from "../utils/dividend.js";
 import { percentage, roundTo } from "../utils/math.js";
 import { calculateNewIssueMetrics } from "./validation.js";
@@ -96,7 +96,7 @@ export const mapStockPage = (page: PageObjectResponse): StockPlan => {
     estimatedDividendAtTarget,
     estimatedDividendAtTargetYieldOnCapital,
     actualDividend: readNumber(page, "实际股息"),
-    status: normalizeStockStatus(readSelect(page, "状态"), holdingShares),
+    status: stockStatusForShares(holdingShares),
     notes: readRichText(page, "备注"),
     progress: percentage(holdingShares, targetShares),
     createdAt: page.created_time,

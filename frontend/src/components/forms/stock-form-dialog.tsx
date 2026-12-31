@@ -4,10 +4,9 @@ import type { StockPlan, StockStatus } from "../../types";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 
-const statusOptions: StockStatus[] = ["观察中", "持有中"];
+const statusForShares = (shares: number): StockStatus => shares > 0 ? "持有中" : "观察中";
 
 type StockFormValues = Omit<
   StockPlan,
@@ -86,6 +85,7 @@ export const StockFormDialog = ({ open, onOpenChange, initialData, onSubmit, sub
               try {
                 await onSubmit({
                   ...values,
+                  status: statusForShares(values.holdingShares),
                   dividendYield: values.dividendYield > 1 ? values.dividendYield / 100 : values.dividendYield,
                 });
                 onOpenChange(false);
@@ -146,21 +146,7 @@ export const StockFormDialog = ({ open, onOpenChange, initialData, onSubmit, sub
           </label>
           <div className="space-y-2">
             <span className="text-sm font-medium">状态</span>
-            <Select
-              value={form.watch("status")}
-              onValueChange={(value) => form.setValue("status", value as StockStatus)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="选择状态" />
-              </SelectTrigger>
-              <SelectContent>
-                {statusOptions.map((status) => (
-                  <SelectItem key={status} value={status}>
-                    {status}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <output className="block text-sm">{statusForShares(form.watch("holdingShares"))}</output>
           </div>
           <label className="space-y-2 md:col-span-2">
             <span className="text-sm font-medium">备注</span>

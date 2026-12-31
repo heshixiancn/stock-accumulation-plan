@@ -1,4 +1,5 @@
 import type { DividendRecord, StockPlan, TradeRecord } from "../types/domain.js";
+import { stockStatusForShares } from "../types/domain.js";
 import { getEffectiveDividendPerShare } from "../utils/dividend.js";
 import { percentage, roundTo } from "../utils/math.js";
 import { calculateTradeLedger, sortTradesAsc } from "../utils/trade-ledger.js";
@@ -126,6 +127,7 @@ export const applyPortfolioToStocks = (
 
     return {
       ...stock,
+      status: stockStatusForShares(holdingShares),
       costPrice: position.costPrice,
       holdingShares,
       totalHoldingCost,
