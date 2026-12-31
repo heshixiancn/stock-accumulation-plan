@@ -44,7 +44,9 @@ const validateTradeLedger = async (candidate: TradePayload, candidateId = "") =>
 
   for (const trade of nextTrades) {
     const key = trade.stockCode.trim();
-    grouped.set(key, [...(grouped.get(key) ?? []), trade]);
+    const bucket = grouped.get(key);
+    if (bucket) bucket.push(trade);
+    else grouped.set(key, [trade]);
   }
 
   for (const trades of grouped.values()) {

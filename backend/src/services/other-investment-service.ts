@@ -50,7 +50,9 @@ const validateOtherInvestmentLedger = (records: OtherInvestmentRecord[]) => {
 
   for (const record of records) {
     const key = assetKey(record);
-    grouped.set(key, [...(grouped.get(key) ?? []), record]);
+    const bucket = grouped.get(key);
+    if (bucket) bucket.push(record);
+    else grouped.set(key, [record]);
   }
 
   for (const assetRecords of grouped.values()) {
@@ -153,7 +155,9 @@ const buildPositions = (records: OtherInvestmentRecord[], assets: OtherInvestmen
 
   for (const record of records) {
     const key = assetKey(record);
-    grouped.set(key, [...(grouped.get(key) ?? []), record]);
+    const bucket = grouped.get(key);
+    if (bucket) bucket.push(record);
+    else grouped.set(key, [record]);
   }
 
   return assets
@@ -390,7 +394,10 @@ const ensureAssetPagesForRecords = async (records: OtherInvestmentRecord[], asse
 
   for (const record of records) {
     const key = assetKey(record);
-    grouped.set(key, [...(grouped.get(key) ?? []), record]);
+    if (existingKeys.has(key)) continue;
+    const bucket = grouped.get(key);
+    if (bucket) bucket.push(record);
+    else grouped.set(key, [record]);
   }
 
   for (const [key, assetRecords] of grouped.entries()) {
@@ -426,9 +433,7 @@ const ensureAssetPagesForRecords = async (records: OtherInvestmentRecord[], asse
 const getOtherInvestmentState = async () => {
   const [records, rawAssets] = await Promise.all([listOtherInvestmentRecords(), listOtherInvestmentAssets()]);
   const assets = await ensureAssetPagesForRecords(records, rawAssets);
-  const positions = buildPositions(records, assets);
-
-  return { records, assets, positions };
+  return { records, assets };
 };
 
 const refreshAssetSummary = async (asset: OtherInvestmentAsset, records: OtherInvestmentRecord[]) => {
@@ -445,7 +450,8 @@ const refreshAssetSummaryByKey = async (key: string) => {
 };
 
 export const getOtherInvestmentOverview = async (): Promise<OtherInvestmentOverview> => {
-  const { records, positions } = await getOtherInvestmentState();
+  const { records, assets } = await getOtherInvestmentState();
+  const positions = buildPositions(records, assets);
 
   return {
     records,
@@ -588,7 +594,8 @@ export const deleteOtherInvestmentAssetById = async (id: string) => {
 export const syncOtherInvestmentMarketData = async (
   assets?: Array<Pick<OtherInvestmentPosition, "assetCode" | "assetName" | "market" | "currency">>,
 ) => {
-  const { records, positions } = await getOtherInvestmentState();
+  const { records, assets: allAssets } = await getOtherInvestmentState();
+  const positions = buildPositions(records, allAssets);
   const requestedKeys = assets && assets.length > 0 ? new Set(assets.map(assetKey)) : null;
   const targets = requestedKeys ? positions.filter((position) => requestedKeys.has(assetKey(position))) : positions;
   const results: Array<{

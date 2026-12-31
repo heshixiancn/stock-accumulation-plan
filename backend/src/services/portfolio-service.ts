@@ -41,21 +41,25 @@ export const buildPortfolioPositions = (
     const key = stockKey(trade.stockCode);
     if (!key) continue;
     allKeys.add(key);
-    tradesByStock.set(key, [...(tradesByStock.get(key) ?? []), trade]);
+    const bucket = tradesByStock.get(key);
+    if (bucket) bucket.push(trade);
+    else tradesByStock.set(key, [trade]);
   }
 
   for (const dividend of dividends) {
     const key = stockKey(dividend.stockCode);
     if (!key) continue;
     allKeys.add(key);
-    dividendsByStock.set(key, [...(dividendsByStock.get(key) ?? []), dividend]);
+    const bucket = dividendsByStock.get(key);
+    if (bucket) bucket.push(dividend);
+    else dividendsByStock.set(key, [dividend]);
   }
 
   return [...allKeys].map((key) => {
     const stock = stockMap.get(key);
     const stockTrades = tradesByStock.get(key) ?? [];
     const stockDividends = dividendsByStock.get(key) ?? [];
-    const lastTrade = sortTradesAsc(stockTrades).at(-1);
+    const lastTrade = stock?.currentPrice && stock.stockName && stock.stockCode ? undefined : sortTradesAsc(stockTrades).at(-1);
     const { holdingShares, costBasis, realizedProfitLoss } = calculateTradeLedger(stockTrades);
 
     const hasTradeLedger = stockTrades.length > 0;
@@ -98,8 +102,9 @@ export const applyPortfolioToStocks = (
   stocks: StockPlan[],
   trades: TradeRecord[],
   dividends: DividendRecord[],
+  computedPositions = buildPortfolioPositions(stocks, trades, dividends),
 ): StockPlan[] => {
-  const positions = new Map(buildPortfolioPositions(stocks, trades, dividends).map((position) => [stockKey(position.stockCode), position]));
+  const positions = new Map(computedPositions.map((position) => [stockKey(position.stockCode), position]));
 
   return stocks.map((stock) => {
     const position = positions.get(stockKey(stock.stockCode));

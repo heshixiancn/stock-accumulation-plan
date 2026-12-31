@@ -573,7 +573,9 @@ export const OtherInvestmentsPage = ({
 
     for (const record of records) {
       const key = recordAssetKey(record);
-      grouped.set(key, [...(grouped.get(key) ?? []), record]);
+      const bucket = grouped.get(key);
+      if (bucket) bucket.push(record);
+      else grouped.set(key, [record]);
     }
 
     return grouped;

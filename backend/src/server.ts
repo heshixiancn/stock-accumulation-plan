@@ -19,6 +19,12 @@ app.use(
     origin: env.CORS_ORIGIN.split(",").map((item) => item.trim()),
   }),
 );
+app.disable("x-powered-by");
+app.use("/api", (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  res.set("X-Content-Type-Options", "nosniff");
+  next();
+});
 app.use(express.json({ limit: "10mb" }));
 
 app.get("/health", (_req, res) => {
@@ -46,15 +52,16 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   if (error instanceof HttpError) {
     res.status(error.statusCode).json({
       message: error.message,
-      details: error.details,
+      details: error.statusCode < 500 ? error.details : undefined,
     });
     return;
   }
 
-  const message = error instanceof Error ? error.message : "Unknown server error";
-  res.status(500).json({
-    message,
-  });
+  if (error instanceof Error && "status" in error && "type" in error) {
+    if (error.type === "entity.too.large") return void res.status(413).json({ message: "请求体过大" });
+    if (error.type === "entity.parse.failed") return void res.status(400).json({ message: "JSON 格式错误" });
+  }
+  res.status(500).json({ message: "服务器内部错误" });
 });
 
 app.listen(env.PORT, () => {

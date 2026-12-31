@@ -70,8 +70,8 @@ export const getDashboardSummary = async (): Promise<DashboardSummary> => {
     listTrades(),
     getOtherInvestmentOverview(),
   ]);
-  const stocks = applyPortfolioToStocks(stockPlans, trades, dividends);
   const positions = buildPortfolioPositions(stockPlans, trades, dividends);
+  const stocks = applyPortfolioToStocks(stockPlans, trades, dividends, positions);
   const stockCodes = new Set(stocks.map((stock) => stock.stockCode));
 
   const totalTargetShares = stocks.reduce((sum, item) => sum + item.targetShares, 0);

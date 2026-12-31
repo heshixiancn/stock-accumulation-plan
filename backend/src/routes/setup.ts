@@ -71,6 +71,13 @@ setupRouter.get("/email-report", (_req, res) => {
 setupRouter.post("/email-report", (req, res, next) => {
   try {
     const payload = emailReportPayloadSchema.parse(req.body);
+    const current = getEnv();
+    if (current.SMTP_PASSWORD && !payload.smtpPassword?.trim() &&
+        (payload.smtpHost !== current.SMTP_HOST || payload.smtpPort !== current.SMTP_PORT ||
+         payload.smtpSecure !== current.SMTP_SECURE || payload.smtpUser !== current.SMTP_USER)) {
+      res.status(400).json({ message: "更换 SMTP 服务器或账号时请重新输入密码" });
+      return;
+    }
     saveEmailReportConfig({
       ...payload,
       smtpPassword: payload.smtpPassword?.trim() ? payload.smtpPassword : undefined,

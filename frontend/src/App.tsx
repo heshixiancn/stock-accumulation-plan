@@ -28,11 +28,12 @@ const ConfiguredApp = () => {
   const [isInitialized, setIsInitialized] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshMessage, setRefreshMessage] = useState("");
-  const stocks = useStocks(isInitialized);
-  const dividends = useDividends(isInitialized);
-  const trades = useTrades(isInitialized);
-  const otherInvestments = useOtherInvestments(isInitialized);
-  const newIssues = useNewIssues(isInitialized);
+  const stocksActive = isInitialized && tab === "stocks";
+  const stocks = useStocks(stocksActive);
+  const dividends = useDividends(stocksActive);
+  const trades = useTrades(stocksActive);
+  const otherInvestments = useOtherInvestments(isInitialized && tab === "other-investments");
+  const newIssues = useNewIssues(isInitialized && tab === "new-issues");
 
   const initializeDatabases = async (manual = false) => {
     setIsInitializing(true);
@@ -41,13 +42,8 @@ const ConfiguredApp = () => {
     try {
       const response = await api.init();
       setIsInitialized(true);
-      await Promise.all([
-        stocks.query.refetch(),
-        dividends.query.refetch(),
-        trades.query.refetch(),
-        otherInvestments.query.refetch(),
-        newIssues.query.refetch(),
-      ]);
+      // Enabling a tab loads its queries. Reinitialize active queries on demand.
+      if (isInitialized) await queryClient.invalidateQueries();
       const time = new Date().toLocaleTimeString("zh-CN", { hour12: false });
       setInitMessage(`${response.message}（${time}）`);
     } catch (error) {

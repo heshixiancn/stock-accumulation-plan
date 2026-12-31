@@ -177,7 +177,7 @@ export const saveNotionConfig = (config: {
 
   const directory = path.dirname(envFilePath);
   fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(envFilePath, `${nextLines.filter(Boolean).join("\n")}\n`);
+  fs.writeFileSync(envFilePath, `${nextLines.filter(Boolean).join("\n")}\n`, { mode: 0o600 });
 
   if (updates.NOTION_TOKEN !== undefined) {
     process.env.NOTION_TOKEN = updates.NOTION_TOKEN;
@@ -252,7 +252,7 @@ export const saveEmailReportConfig = (config: {
 
   const directory = path.dirname(envFilePath);
   fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(envFilePath, `${nextLines.filter(Boolean).join("\n")}\n`);
+  fs.writeFileSync(envFilePath, `${nextLines.filter(Boolean).join("\n")}\n`, { mode: 0o600 });
 };
 
 export const clearNotionDatabaseConfig = () => {
